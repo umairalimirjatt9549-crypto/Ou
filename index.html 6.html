@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Chat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#075e54">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:system-ui,sans-serif;background:#efeae2;color:#111b21}
+.screen{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:auto}
+[hidden]{display:none!important}
+header{background:#075e54;color:#fff;padding:14px 16px;font-size:18px;display:flex;justify-content:space-between}
+header button{background:none;border:0;color:#fff}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.msg{max-width:80%;padding:7px 9px;border-radius:8px;background:#fff;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.msg.me{background:#d9fdd3;align-self:flex-end}
+.msg.gone{font-style:italic;color:#667781}
+.meta{float:right;font-size:11px;color:#667781;margin:6px 0 0 8px}
+.read{color:#1d9bf0}
+form{display:flex;gap:8px;padding:8px}
+input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font-size:16px}
+form button{border:0;border-radius:22px;background:#00a884;color:#fff;padding:0 18px;font-size:15px}
+#login{justify-content:center;padding:24px;gap:12px}
+#login input{flex:none;border:1px solid #ccc}
+#login button{padding:12px}
+#menu{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+#menu div{background:#fff;width:100%;max-width:600px;display:flex;flex-direction:column;border-radius:16px 16px 0 0}
+#menu button{background:none;border:0;padding:16px;font-size:16px}
+/* modern theme */
+body,html{background:#fff;color:#111}
+:root{--g:linear-gradient(135deg,#405de6,#833ab4,#e1306c,#fd8d32)}
+header{background:#fff;color:#111;border-bottom:1px solid #eee;align-items:center;gap:10px;padding:10px 12px}
+header button{color:#111;font-size:20px}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--g);border:0;flex:none}
+#pname{flex:1;font-weight:600}
+.msg{background:#efefef;border-radius:20px;padding:9px 14px}
+.msg.me{background:linear-gradient(135deg,#833ab4,#c13584,#e1306c);color:#fff}
+.msg.me .meta{color:#ffe3f1}.msg.me .read{color:#7fe7ff;font-weight:700}
+input{background:#f1f1f1}
+form button,#login button{background:var(--g)}
+#logout{font-size:13px}
+.sheet{position:fixed;inset:0;background:#000d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;z-index:5}
+.sheet button{border:0;border-radius:24px;padding:12px 26px;font-size:16px;background:var(--g);color:#fff}
+.sheet input{flex:none;color:#111}
+.sheet .av{width:110px;height:110px}
+#remote{width:100%;max-height:60vh;background:#000}
+#local{width:110px;border-radius:12px}
+</style>
+</head>
+<body>
+<form id="login" class="screen" hidden>
+  <h2>Login</h2>
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="pass" type="password" placeholder="Password" required>
+  <button>Login</button>
+  <p id="err"></p>
+</form>
+
+<main id="chat" class="screen" hidden>
+  <header><img id="pav" class="av" alt=""><span id="pname">Meri Jaan ❤️</span>
+  <button id="audioCall" aria-label="Voice call">📞</button><button id="videoCall" aria-label="Video call">📹</button>
+  <img id="myav" class="av" alt="Profile"><button id="logout">Logout</button></header>
+  <div id="list"></div>
+  <form id="send">
+    <input id="text" placeholder="Message" autocomplete="off">
+    <button>Send</button>
+  </form>
+</main>
+
+<div id="profile" class="sheet" hidden>
+  <img id="preview" class="av" alt=""><input type="file" id="photo" accept="image/*">
+  <input id="myname" placeholder="Apna naam" maxlength="30">
+  <button id="saveP">Save</button><button id="closeP">Cancel</button>
+</div>
+<div id="call" class="sheet" hidden>
+  <p id="callText"></p>
+  <video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video>
+  <button id="accept">Call uthao</button><button id="hang">Call band karo</button>
+</div>
+<div id="menu" hidden><div>
+  <button id="delAll">Sab ke liye delete</button>
+  <button id="delMe">Mere liye delete</button>
+  <button id="cancel">Cancel</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD3fkIFWd46GLpraJtdyBg67UZ5rPVWbAo",
+  authDomain: "umairs-app.firebaseapp.com",
+  projectId: "umairs-app",
+  appId: "1:875639892670:web:3a6b55a24972b67a148cef"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+const $ = id => document.getElementById(id);
+const msgs = new Map(), pending = new Set();
+let me, ref, selected;
+
+$("login").onsubmit = e => {
+  e.preventDefault();
+  auth.signInWithEmailAndPassword($("email").value, $("pass").value)
+    .catch(() => $("err").textContent = "Email ya password ghalat hai");
+};
+$("logout").onclick = () => auth.signOut().then(() => location.reload());
+
+auth.onAuthStateChanged(user => {
+  $("login").hidden = !!user;
+  $("chat").hidden = !user;
+  if (!user || me) return;
+  me = user.uid;
+  ref = db.collection("chat");
+  ref.orderBy("time").limitToLast(200).onSnapshot({ includeMetadataChanges: true }, snap => {
+    snap.docChanges({ includeMetadataChanges: true }).forEach(c => {
+      const id = c.doc.id, m = c.doc.data();
+      if (c.type === "removed") return;
+      if ((m.hiddenFor || []).includes(me)) { $("m" + id)?.remove(); msgs.delete(id); return; }
+      c.doc.metadata.hasPendingWrites ? pending.add(id) : pending.delete(id);
+      msgs.set(id, m); draw(id); mark(id);
+    });
+  }, fail);
+});
+
+// Profile aur call
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+["pav", "myav", "preview"].forEach(i => $(i).src = BLANK);
+let slot, other, photo = "", pc, stream, live = false, incoming, timer;
+auth.onAuthStateChanged(user => {
+  if (!user || slot) return;
+  slot = user.email === "umairsaeed9549@gmail.com" ? "a" : "b";
+  other = slot === "a" ? "b" : "a";
+  const c = db.collection("chat");
+  c.doc("_p_" + other).onSnapshot(d => { const p = d.data() || {}; $("pname").textContent = p.name || "Meri Jaan ❤️"; $("pav").src = p.photo || BLANK; });
+  c.doc("_p_" + slot).onSnapshot(d => { const p = d.data() || {}; photo = p.photo || ""; $("myname").value = p.name || ""; $("myav").src = $("preview").src = photo || BLANK; });
+  c.doc("_call").onSnapshot(d => {
+    const x = d.data();
+    if (!x) { if (live) stop(); return; }
+    if (x.from === slot) {
+      if (x.answer && pc && !pc.currentRemoteDescription) { clearTimeout(timer); pc.setRemoteDescription(x.answer); $("callText").textContent = "Call chal rahi hai"; }
+    } else if (!x.answer && !live && Date.now() - x.at < 60000) {
+      incoming = x; live = true; screen(x.video ? "Video call aa rahi hai" : "Call aa rahi hai", true);
+    }
+  });
+});
+
+$("myav").onclick = () => $("profile").hidden = false;
+$("closeP").onclick = () => $("profile").hidden = true;
+$("photo").onchange = async () => {
+  const f = $("photo").files[0]; if (!f) return;
+  const img = await createImageBitmap(f), cv = document.createElement("canvas"), n = Math.min(img.width, img.height);
+  cv.width = cv.height = 160;
+  cv.getContext("2d").drawImage(img, (img.width - n) / 2, (img.height - n) / 2, n, n, 0, 0, 160, 160);
+  photo = $("preview").src = cv.toDataURL("image/jpeg", 0.8);
+};
+$("saveP").onclick = () => { db.doc("chat/_p_" + slot).set({ name: $("myname").value.trim(), photo }).catch(fail); $("profile").hidden = true; };
+
+function screen(text, ringing) { $("callText").textContent = text; $("accept").hidden = !ringing; $("call").hidden = false; }
+function stop() {
+  clearTimeout(timer); live = false; incoming = null;
+  stream?.getTracks().forEach(t => t.stop()); pc?.close(); pc = stream = null;
+  $("remote").srcObject = $("local").srcObject = null; $("call").hidden = true;
+}
+function hangup() { if (live) db.doc("chat/_call").delete().catch(fail); stop(); }
+$("hang").onclick = hangup;
+
+async function connect(video) {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  $("local").srcObject = stream;
+  pc.ontrack = e => $("remote").srcObject = e.streams[0];
+  pc.onconnectionstatechange = () => { if (pc?.connectionState === "failed") $("callText").textContent = "Connection nahi bana. Wi-Fi par try karein."; };
+}
+async function local(desc) {
+  await pc.setLocalDescription(desc);
+  await new Promise(r => { if (pc.iceGatheringState === "complete") return r(); pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && r(); setTimeout(r, 3000); });
+  return pc.localDescription.toJSON();
+}
+async function call(video) {
+  if (pc || live) return;
+  screen("Call ja rahi hai...", false);
+  try {
+    await connect(video);
+    const offer = await local(await pc.createOffer());
+    live = true;
+    await db.doc("chat/_call").set({ from: slot, video, offer, at: Date.now() });
+    fetch("https://ntfy.sh/umair-chat-k7q9x2mf4tz8-" + other, { method: "POST", body: "Call aa rahi hai 📞 App kholo" }).catch(() => {});
+    timer = setTimeout(hangup, 45000);
+  } catch (e) { alert("Call nahi lagi: " + e.name); hangup(); }
+}
+$("audioCall").onclick = () => call(false);
+$("videoCall").onclick = () => call(true);
+$("accept").onclick = async () => {
+  const x = incoming; $("accept").hidden = true;
+  try {
+    await connect(x.video);
+    await pc.setRemoteDescription(x.offer);
+    const answer = await local(await pc.createAnswer());
+    await db.doc("chat/_call").update({ answer });
+    $("callText").textContent = "Call chal rahi hai";
+  } catch (e) { alert("Call nahi uthi: " + e.name); hangup(); }
+};
+
+function fail() { alert("Permission nahi mili. Firestore rules check karein."); }
+
+function draw(id) {
+  const m = msgs.get(id);
+  const list = $("list");
+  const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  let el = $("m" + id);
+  const isNew = !el;
+  if (isNew) {
+    el = document.createElement("div");
+    el.id = "m" + id;
+    el.onclick = () => { selected = id; $("delAll").hidden = msgs.get(id).from !== me || msgs.get(id).deleted; $("menu").hidden = false; };
+    list.append(el);
+  }
+  const mine = m.from === me;
+  el.className = "msg" + (mine ? " me" : "") + (m.deleted ? " gone" : "");
+  el.textContent = m.deleted ? "🚫 Yeh message delete ho gaya" : m.text;
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.textContent = new Date(m.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (mine && !m.deleted) {
+    const tick = document.createElement("span");
+    tick.textContent = pending.has(id) ? " 🕓" : m.status === "sent" ? " ✓" : " ✓✓";
+    if (m.status === "read") tick.className = "read";
+    meta.append(tick);
+  }
+  el.append(meta);
+  if (atBottom || (isNew && mine)) list.scrollTop = list.scrollHeight;
+}
+
+// Dusre ka message: delivered, aur screen par ho to read
+function mark(id) {
+  const m = msgs.get(id);
+  if (m.from === me || m.deleted || m.status === "read") return;
+  const status = document.visibilityState === "visible" ? "read" : "delivered";
+  if (m.status !== status) ref.doc(id).update({ status }).catch(fail);
+}
+document.addEventListener("visibilitychange", () => msgs.forEach((_, id) => mark(id)));
+
+$("send").onsubmit = e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  ref.add({ from: me, text, time: Date.now(), status: "sent" }).catch(fail);
+  const to = auth.currentUser.email === "umairsaeed9549@gmail.com" ? "b" : "a";
+  fetch("https://ntfy.sh/umair-chat-k7q9x2mf4tz8-" + to, { method: "POST", body: "Naya message aaya hai ❤️" }).catch(() => {});
+  $("text").value = "";
+};
+
+const close = () => $("menu").hidden = true;
+$("cancel").onclick = close;
+$("delAll").onclick = () => { ref.doc(selected).update({ deleted: true, text: "" }).catch(fail); close(); };
+$("delMe").onclick = () => { ref.doc(selected).update({ hiddenFor: firebase.firestore.FieldValue.arrayUnion(me) }).catch(fail); close(); };
+</script>
+</body>
+</html>
