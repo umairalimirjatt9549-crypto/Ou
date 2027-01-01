@@ -3,55 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f2c34">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <title>Our Chat</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;font-family:system-ui,-apple-system,sans-serif;background:#0b141a;color:#e9edef}
-.screen{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:auto;background:#0b141a;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:18px 18px;position:relative}
+html,body{height:100%;font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#161823}
+.screen{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:auto;background:#fff;position:relative}
 [hidden]{display:none!important}
-header{background:#1f2c34;color:#e9edef;padding:10px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 10px #0006;z-index:2}
-#dp{width:44px;height:44px;border-radius:50%;background:#005c4b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex:none;cursor:pointer}
+header{background:#fff;color:#161823;padding:8px 10px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #f1f1f2;z-index:2}
+header button{background:none;border:0;color:#161823;padding:7px;cursor:pointer;display:flex;align-items:center}
+header button svg{width:26px;height:26px}
+#dp{width:42px;height:42px;border-radius:50%;background:#fe2c55;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;overflow:hidden;flex:none;cursor:pointer}
 #dp img{width:100%;height:100%;object-fit:cover}
 #who{flex:1;min-width:0;cursor:pointer}
-#name{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{font-size:12.5px;color:#8696a0;height:16px}
+#name{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#161823}
+#status{font-size:12px;color:#8a8b91;height:15px}
 #status.on{color:#00a884}
-header button{background:none;border:0;color:#aebac1;font-size:18px;padding:7px 6px;cursor:pointer}
-header button#logout{font-size:13px;background:#ffffff14;color:#e9edef;padding:7px 11px;border-radius:18px}
-#list{flex:1;overflow-y:auto;padding:14px 10px 18px;display:flex;flex-direction:column;gap:5px}
-.msg{position:relative;max-width:82%;padding:8px 10px 7px;border-radius:14px;border-top-left-radius:4px;background:#202c33;color:#e9edef;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 1px 2px #0005;font-size:15.5px;line-height:1.35}
+#list{flex:1;overflow-y:auto;padding:14px 10px 18px;display:flex;flex-direction:column;gap:5px;background:#fff}
+.msg{position:relative;max-width:82%;padding:8px 10px 7px;border-radius:14px;border-top-left-radius:4px;background:#202c33;color:#e9edef;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 1px 2px #0003;font-size:15.5px;line-height:1.35}
 .msg.me{background:#005c4b;align-self:flex-end;border-radius:14px;border-top-right-radius:4px}
-.msg.gone{font-style:italic;color:#8696a0}
+.msg.gone{font-style:italic;color:#8696a0;background:#f1f1f2;box-shadow:none}
 .msg img.photo{width:240px;max-width:100%;border-radius:10px;display:block}
 .msg audio{width:235px;max-width:100%;height:38px;display:block}
-.react{position:absolute;bottom:-13px;right:8px;background:#202c33;border-radius:12px;padding:1px 6px;font-size:14px;box-shadow:0 1px 4px #0006}
+.react{position:absolute;bottom:-13px;right:8px;background:#fff;border-radius:12px;padding:1px 6px;font-size:14px;box-shadow:0 1px 4px #0003}
 .quote{background:#00000033;border-left:4px solid #00a884;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#d1d7db;white-space:pre-wrap;overflow-wrap:anywhere}
-.meta{float:right;font-size:11px;color:#8696a0;margin:7px 0 0 9px}
+.meta{float:right;font-size:11px;color:#aebac1;margin:7px 0 0 9px}
 .read{color:#53bdeb;font-weight:700}
-#typingBubble{align-self:flex-start;background:#202c33;border-radius:16px;border-top-left-radius:4px;padding:12px 16px;margin:2px 10px 8px;display:flex;gap:5px;box-shadow:0 1px 2px #0005;width:max-content}
-#typingBubble span{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:blink 1.2s infinite}
+#typingBubble{align-self:flex-start;background:#f1f1f2;border-radius:16px;border-top-left-radius:4px;padding:12px 16px;margin:2px 10px 8px;display:flex;gap:5px;width:max-content}
+#typingBubble span{width:8px;height:8px;border-radius:50%;background:#8a8b91;animation:blink 1.2s infinite}
 #typingBubble span:nth-child(2){animation-delay:.2s}
 #typingBubble span:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-#newMsg{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;background:#00a884;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-size:14px;box-shadow:0 4px 14px #0008;z-index:4;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-#replyBar,#recBar{background:#1f2c34;padding:7px 10px;display:flex;gap:8px;align-items:center;color:#e9edef}
-#replyBar div{flex:1;background:#202c33;border-left:4px solid #00a884;border-radius:7px;padding:7px 9px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#replyBar button,#recBar button{border:0;background:none;font-size:18px;color:#e9edef}
-#recBar{color:#ff6b6b;font-weight:600}
-form{display:flex;gap:7px;padding:8px;align-items:center}
-#box{flex:1;display:flex;align-items:center;background:#202c33;border-radius:26px;padding:3px 5px 3px 15px;box-shadow:0 1px 3px #0005;min-width:0}
-input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;background:none;color:#e9edef}
-.icon{border:0;background:none;font-size:21px;padding:6px;cursor:pointer}
-#sendBtn{border:0;border-radius:50%;background:#00a884;color:#fff;width:48px;height:48px;font-size:20px;flex:none;box-shadow:0 2px 6px #0006}
-#login{justify-content:center;padding:24px;gap:12px;background:#111b21}
-#login input{flex:none;border:1px solid #2a3942;border-radius:12px;padding:13px;background:#202c33}
-#login button{padding:13px;border:0;border-radius:12px;background:#00a884;color:#fff;font-size:16px}
-#menu{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#menu div{background:#233138;width:100%;max-width:600px;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:8px}
-#menu button{background:none;border:0;padding:15px;font-size:16px;border-radius:12px;text-align:left;color:#e9edef}
-#menu button:active{background:#2a3942}
+#newMsg{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;background:#161823;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-size:14px;box-shadow:0 4px 14px #0004;z-index:4;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#replyBar,#recBar{background:#f8f8f8;padding:7px 10px;display:flex;gap:8px;align-items:center;color:#161823;border-top:1px solid #f1f1f2}
+#replyBar div{flex:1;background:#f1f1f2;border-left:4px solid #fe2c55;border-radius:7px;padding:7px 9px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replyBar button,#recBar button{border:0;background:none;font-size:18px;color:#161823}
+#recBar{color:#fe2c55;font-weight:600}
+form#send{display:flex;gap:2px;padding:8px 6px;align-items:center;background:#fff;border-top:1px solid #f1f1f2}
+#box{flex:1;display:flex;align-items:center;background:#f1f1f2;border-radius:26px;padding:2px 14px;min-width:0}
+#box input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;background:none;color:#161823}
+.icon{border:0;background:none;color:#161823;padding:7px 5px;cursor:pointer;display:flex;align-items:center;flex:none}
+.icon svg{width:27px;height:27px}
+#plusBtn{border:1.8px solid #161823;border-radius:50%;width:27px;height:27px;padding:0;justify-content:center;margin:0 3px}
+#plusBtn svg{width:19px;height:19px}
+#sendBtn{border:0;border-radius:50%;background:#fe2c55;color:#fff;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;margin:0 3px}
+#sendBtn svg{width:21px;height:21px}
+#emojiBar{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;background:#fff;border-top:1px solid #f1f1f2}
+#emojiBar button{border:0;background:none;font-size:25px;padding:4px;cursor:pointer}
+#login{justify-content:center;padding:24px;gap:12px;background:#fff}
+#login input{flex:none;border:1px solid #e3e3e4;border-radius:12px;padding:13px;background:#f8f8f8;font-size:16px;outline:0}
+#login button{padding:13px;border:0;border-radius:12px;background:#fe2c55;color:#fff;font-size:16px}
+.sheet{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet div{background:#fff;width:100%;max-width:600px;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:8px}
+.sheet button{background:none;border:0;padding:15px;font-size:16px;border-radius:12px;text-align:left;color:#161823}
+.sheet button:active{background:#f1f1f2}
 </style>
 </head>
 <body>
@@ -65,33 +71,46 @@ input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;back
 
 <main id="chat" class="screen" hidden>
   <header>
+    <button id="backBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="dp">❤️</div>
     <div id="who"><div id="name">Meri Jaan ❤️</div><div id="status"></div></div>
-    <button id="clearAll" type="button" title="Delete all">🗑️</button>
-    <button id="logout" type="button">Logout</button>
+    <button id="callBtn" type="button" aria-label="Call"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3h3l1.5 4.5-2 1.7a12.6 12.6 0 0 0 5.7 5.7l1.7-2L21 14.4v3c0 1-.8 1.9-1.8 1.8C10.4 18.5 5.5 13.6 4.8 4.8 4.7 3.8 5.6 3 6.6 3z"/></svg></button>
+    <button id="dotsBtn" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
   </header>
   <div id="list"></div>
   <div id="typingBubble" hidden><span></span><span></span><span></span></div>
   <button id="newMsg" hidden></button>
   <div id="replyBar" hidden><div id="replyText"></div><button id="replyCancel" type="button">✕</button></div>
-  <div id="recBar" hidden><span>🔴 Recording</span><span id="recTime">0:00</span><span style="flex:1"></span><button id="recCancel" type="button">🗑️</button></div>
+  <div id="recBar" hidden><span>● Recording</span><span id="recTime">0:00</span><span style="flex:1"></span><button id="recCancel" type="button">✕</button></div>
+  <div id="emojiBar" hidden></div>
   <form id="send">
-    <div id="box">
-      <input id="text" placeholder="Message" autocomplete="off">
-      <button class="icon" id="photoBtn" type="button">📷</button>
-    </div>
-    <button id="sendBtn" type="submit">🎤</button>
+    <button class="icon" id="cameraBtn" type="button" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button>
+    <div id="box"><input id="text" placeholder="Message..." autocomplete="off"></div>
+    <button class="icon" id="micBtn" type="button" aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+    <button class="icon" id="photoBtn" type="button" aria-label="Photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></svg></button>
+    <button class="icon" id="emojiBtn" type="button" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M8 14.5a5 5 0 0 0 8 0"/></svg></button>
+    <button class="icon" id="plusBtn" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="sendBtn" type="submit" aria-label="Send" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.2 21 3l-6.8 18-2.6-7.4L3 11.2zm9.9 1.1 1.5 4.2L18 6.7l-5.1 5.6z"/></svg></button>
   </form>
   <input id="dpFile" type="file" accept="image/*" hidden>
   <input id="photoFile" type="file" accept="image/*" hidden>
+  <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
 </main>
 
-<div id="menu" hidden><div>
+<div id="menu" class="sheet" hidden><div>
   <button id="reactBtn">❤️ React</button>
   <button id="replyBtn">↩️ Reply</button>
-  <button id="delAll">🗑️ Delete for everyone</button>
+  <button id="delAll">Delete for everyone</button>
   <button id="delMe">Delete for me</button>
   <button id="cancel">Cancel</button>
+</div></div>
+
+<div id="topMenu" class="sheet" hidden><div>
+  <button id="editName">Naam edit karo</button>
+  <button id="editDp">Profile photo badlo</button>
+  <button id="clearAll">Sari chat delete karo</button>
+  <button id="logout">Logout</button>
+  <button id="topCancel">Cancel</button>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -115,11 +134,14 @@ let savedName = (localStorage.getItem("chatName") || "").trim();
 if (!savedName || /^[.\s]+$/.test(savedName)) { savedName = "Meri Jaan ❤️"; localStorage.setItem("chatName", savedName); }
 $("name").textContent = savedName;
 if (localStorage.getItem("chatDp")) $("dp").innerHTML = '<img src="' + localStorage.getItem("chatDp") + '">';
-$("who").onclick = () => {
+function editName(){
   const n = prompt("Naam likho", $("name").textContent);
   if (n && n.trim()) { $("name").textContent = n.trim(); localStorage.setItem("chatName", n.trim()); }
-};
+}
+$("who").onclick = editName;
+$("editName").onclick = () => { $("topMenu").hidden = true; editName(); };
 $("dp").onclick = () => $("dpFile").click();
+$("editDp").onclick = () => { $("topMenu").hidden = true; $("dpFile").click(); };
 $("dpFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image();
@@ -133,6 +155,11 @@ $("dpFile").onchange = e => {
   };
   img.src = URL.createObjectURL(f);
 };
+$("backBtn").onclick = () => {};
+$("callBtn").onclick = () => alert("Call wala jald aa raha hai ❤️");
+$("dotsBtn").onclick = () => $("topMenu").hidden = false;
+$("topCancel").onclick = () => $("topMenu").hidden = true;
+$("topMenu").onclick = e => { if (e.target === $("topMenu")) $("topMenu").hidden = true; };
 
 $("login").onsubmit = e => {
   e.preventDefault();
@@ -141,6 +168,7 @@ $("login").onsubmit = e => {
 };
 $("logout").onclick = () => setPresence(false).finally(() => auth.signOut().then(() => location.reload()));
 $("clearAll").onclick = async () => {
+  $("topMenu").hidden = true;
   if (!confirm("Sari chat delete kar dun? Dono ke liye delete ho jayegi.")) return;
   const snap = await ref.get().catch(() => null);
   if (!snap) return fail();
@@ -199,7 +227,11 @@ auth.onAuthStateChanged(user => {
   }, () => {});
   db.collection("presence").onSnapshot(snap => {
     otherPresence = null;
-    snap.forEach(d => { if (d.id !== me) otherPresence = d.data(); });
+    snap.forEach(d => {
+      if (d.id === me) return;
+      const p = d.data();
+      if (!otherPresence || (p.last || 0) > (otherPresence.last || 0)) otherPresence = p;
+    });
     showStatus();
   }, () => {});
 });
@@ -238,7 +270,7 @@ function draw(id) {
     q.textContent = (m.replyFrom === me ? "You" : $("name").textContent) + "\n" + m.replyText;
     el.append(q);
   }
-  if (m.deleted) el.append(document.createTextNode("🚫 This message was deleted"));
+  if (m.deleted) el.append(document.createTextNode("You unsent a message."));
   else if (m.photo) {
     const img = document.createElement("img");
     img.className = "photo"; img.src = m.photo;
@@ -288,8 +320,16 @@ document.addEventListener("visibilitychange", () => {
   setPresence(document.visibilityState === "visible");
 });
 function setTyping(on) { if (me) db.collection("typing").doc(me).set({ on, time: Date.now() }).catch(() => {}); }
+function syncSend(){
+  const has = !!$("text").value.trim();
+  $("sendBtn").hidden = !has && !recorder;
+  $("micBtn").hidden = has;
+  $("photoBtn").hidden = has;
+  $("emojiBtn").hidden = has;
+  $("plusBtn").hidden = has;
+}
 $("text").addEventListener("input", () => {
-  $("sendBtn").textContent = $("text").value.trim() ? "➤" : "🎤";
+  syncSend();
   if (Date.now() - lastType > 1500) { setTyping(true); lastType = Date.now(); }
   clearTimeout(typeTimer);
   typeTimer = setTimeout(() => setTyping(false), 2500);
@@ -308,13 +348,15 @@ $("send").onsubmit = e => {
   e.preventDefault();
   if (recorder) { stopRec(true); return; }
   const text = $("text").value.trim();
-  if (!text) { startRec(); return; }
+  if (!text) return;
   sendData({text});
-  $("text").value = ""; $("sendBtn").textContent = "🎤";
+  $("text").value = ""; $("emojiBar").hidden = true; syncSend();
 };
+$("micBtn").onclick = () => recorder ? stopRec(true) : startRec();
 $("photoBtn").onclick = () => $("photoFile").click();
-$("photoFile").onchange = e => {
-  const f = e.target.files[0]; e.target.value = "";
+$("cameraBtn").onclick = () => $("cameraFile").click();
+$("plusBtn").onclick = () => $("photoFile").click();
+function sendPhoto(f){
   if (!f) return;
   const img = new Image();
   img.onload = () => {
@@ -327,7 +369,16 @@ $("photoFile").onchange = e => {
     sendData({text:"", photo:url});
   };
   img.src = URL.createObjectURL(f);
-};
+}
+$("photoFile").onchange = e => { sendPhoto(e.target.files[0]); e.target.value = ""; };
+$("cameraFile").onchange = e => { sendPhoto(e.target.files[0]); e.target.value = ""; };
+["😊","😂","🥰","😍","❤️","🥺","😭","🔥","👍","🙏","😘","🤍","✨","🥳","😴","🤔"].forEach(em => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = em;
+  b.onclick = () => { $("text").value += em; syncSend(); $("text").focus(); };
+  $("emojiBar").append(b);
+});
+$("emojiBtn").onclick = () => $("emojiBar").hidden = !$("emojiBar").hidden;
 let recorder = null, chunks = [], recStart, recInt, recSave = true;
 async function startRec(){
   try {
@@ -337,9 +388,9 @@ async function startRec(){
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      clearInterval(recInt); $("recBar").hidden = true; $("sendBtn").textContent = "🎤";
+      clearInterval(recInt); $("recBar").hidden = true;
       const blob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
-      recorder = null;
+      recorder = null; syncSend();
       if (!recSave) return;
       if (blob.size > 650000) { alert("Voice note bohat lambi hai, choti bhejo"); return; }
       const r = new FileReader();
@@ -347,7 +398,7 @@ async function startRec(){
       r.readAsDataURL(blob);
     };
     recorder.start();
-    recStart = Date.now(); $("recBar").hidden = false; $("sendBtn").textContent = "➤";
+    recStart = Date.now(); $("recBar").hidden = false; syncSend();
     recInt = setInterval(() => {
       const s = Math.floor((Date.now() - recStart) / 1000);
       $("recTime").textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
