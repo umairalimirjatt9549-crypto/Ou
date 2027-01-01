@@ -3,45 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f2c34">
+<link rel="manifest" href="manifest.json">
 <title>Our Chat</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;font-family:system-ui,-apple-system,sans-serif;background:#0b141a;color:#111b21}
-.screen{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:auto;background:#ece5dd;background-image:radial-gradient(#00000010 1px,transparent 1px);background-size:18px 18px}
+html,body{height:100%;font-family:system-ui,-apple-system,sans-serif;background:#0b141a;color:#e9edef}
+.screen{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:auto;background:#0b141a;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:18px 18px;position:relative}
 [hidden]{display:none!important}
-header{background:linear-gradient(135deg,#008069,#00a884);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 10px #0003;z-index:2}
-#dp{width:44px;height:44px;border-radius:50%;background:#d9fdd3;color:#075e54;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex:none;cursor:pointer;border:2px solid #ffffff55}
+header{background:#1f2c34;color:#e9edef;padding:10px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 10px #0006;z-index:2}
+#dp{width:44px;height:44px;border-radius:50%;background:#005c4b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex:none;cursor:pointer}
 #dp img{width:100%;height:100%;object-fit:cover}
 #who{flex:1;min-width:0;cursor:pointer}
 #name{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{font-size:12.5px;opacity:.92;height:16px}
-header button{background:#ffffff22;border:0;color:#fff;font-size:13px;padding:7px 11px;border-radius:18px}
+#status{font-size:12.5px;color:#8696a0;height:16px}
+#status.on{color:#00a884}
+header button{background:none;border:0;color:#aebac1;font-size:18px;padding:7px 6px;cursor:pointer}
+header button#logout{font-size:13px;background:#ffffff14;color:#e9edef;padding:7px 11px;border-radius:18px}
 #list{flex:1;overflow-y:auto;padding:14px 10px 18px;display:flex;flex-direction:column;gap:5px}
-.msg{position:relative;max-width:82%;padding:8px 10px 7px;border-radius:14px;border-top-left-radius:4px;background:#fff;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 1px 2px #0002;font-size:15.5px;line-height:1.35}
-.msg.me{background:#d9fdd3;align-self:flex-end;border-radius:14px;border-top-right-radius:4px}
-.msg.gone{font-style:italic;color:#667781}
+.msg{position:relative;max-width:82%;padding:8px 10px 7px;border-radius:14px;border-top-left-radius:4px;background:#202c33;color:#e9edef;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 1px 2px #0005;font-size:15.5px;line-height:1.35}
+.msg.me{background:#005c4b;align-self:flex-end;border-radius:14px;border-top-right-radius:4px}
+.msg.gone{font-style:italic;color:#8696a0}
 .msg img.photo{width:240px;max-width:100%;border-radius:10px;display:block}
 .msg audio{width:235px;max-width:100%;height:38px;display:block}
-.react{position:absolute;bottom:-13px;right:8px;background:#fff;border-radius:12px;padding:1px 6px;font-size:14px;box-shadow:0 1px 4px #0003}
-.quote{background:#0000000d;border-left:4px solid #00a884;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#3b4a54;white-space:pre-wrap;overflow-wrap:anywhere}
-.meta{float:right;font-size:11px;color:#667781;margin:7px 0 0 9px}
-.read{color:#1d9bf0;font-weight:700}
-#replyBar,#recBar{background:#f0f2f5;padding:7px 10px;display:flex;gap:8px;align-items:center}
-#replyBar div{flex:1;background:#fff;border-left:4px solid #00a884;border-radius:7px;padding:7px 9px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#replyBar button,#recBar button{border:0;background:none;font-size:18px}
-#recBar{color:#d32f2f;font-weight:600}
+.react{position:absolute;bottom:-13px;right:8px;background:#202c33;border-radius:12px;padding:1px 6px;font-size:14px;box-shadow:0 1px 4px #0006}
+.quote{background:#00000033;border-left:4px solid #00a884;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#d1d7db;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{float:right;font-size:11px;color:#8696a0;margin:7px 0 0 9px}
+.read{color:#53bdeb;font-weight:700}
+#typingBubble{align-self:flex-start;background:#202c33;border-radius:16px;border-top-left-radius:4px;padding:12px 16px;margin:2px 10px 8px;display:flex;gap:5px;box-shadow:0 1px 2px #0005;width:max-content}
+#typingBubble span{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:blink 1.2s infinite}
+#typingBubble span:nth-child(2){animation-delay:.2s}
+#typingBubble span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+#newMsg{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;background:#00a884;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-size:14px;box-shadow:0 4px 14px #0008;z-index:4;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#replyBar,#recBar{background:#1f2c34;padding:7px 10px;display:flex;gap:8px;align-items:center;color:#e9edef}
+#replyBar div{flex:1;background:#202c33;border-left:4px solid #00a884;border-radius:7px;padding:7px 9px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replyBar button,#recBar button{border:0;background:none;font-size:18px;color:#e9edef}
+#recBar{color:#ff6b6b;font-weight:600}
 form{display:flex;gap:7px;padding:8px;align-items:center}
-#box{flex:1;display:flex;align-items:center;background:#fff;border-radius:26px;padding:3px 5px 3px 15px;box-shadow:0 1px 3px #0002;min-width:0}
-input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;background:none}
+#box{flex:1;display:flex;align-items:center;background:#202c33;border-radius:26px;padding:3px 5px 3px 15px;box-shadow:0 1px 3px #0005;min-width:0}
+input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;background:none;color:#e9edef}
 .icon{border:0;background:none;font-size:21px;padding:6px;cursor:pointer}
-#sendBtn{border:0;border-radius:50%;background:#00a884;color:#fff;width:48px;height:48px;font-size:20px;flex:none;box-shadow:0 2px 6px #0003}
-#login{justify-content:center;padding:24px;gap:12px;background:#f0f2f5}
-#login input{flex:none;border:1px solid #ccc;border-radius:12px;padding:13px;background:#fff}
+#sendBtn{border:0;border-radius:50%;background:#00a884;color:#fff;width:48px;height:48px;font-size:20px;flex:none;box-shadow:0 2px 6px #0006}
+#login{justify-content:center;padding:24px;gap:12px;background:#111b21}
+#login input{flex:none;border:1px solid #2a3942;border-radius:12px;padding:13px;background:#202c33}
 #login button{padding:13px;border:0;border-radius:12px;background:#00a884;color:#fff;font-size:16px}
-#menu{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#menu div{background:#fff;width:100%;max-width:600px;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:8px}
-#menu button{background:none;border:0;padding:15px;font-size:16px;border-radius:12px;text-align:left}
-#menu button:active{background:#f0f2f5}
+#menu{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#menu div{background:#233138;width:100%;max-width:600px;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:8px}
+#menu button{background:none;border:0;padding:15px;font-size:16px;border-radius:12px;text-align:left;color:#e9edef}
+#menu button:active{background:#2a3942}
 </style>
 </head>
 <body>
@@ -57,9 +67,12 @@ input{flex:1;min-width:0;border:0;outline:0;padding:10px 2px;font-size:16px;back
   <header>
     <div id="dp">❤️</div>
     <div id="who"><div id="name">Meri Jaan ❤️</div><div id="status"></div></div>
-    <button id="logout">Logout</button>
+    <button id="clearAll" type="button" title="Delete all">🗑️</button>
+    <button id="logout" type="button">Logout</button>
   </header>
   <div id="list"></div>
+  <div id="typingBubble" hidden><span></span><span></span><span></span></div>
+  <button id="newMsg" hidden></button>
   <div id="replyBar" hidden><div id="replyText"></div><button id="replyCancel" type="button">✕</button></div>
   <div id="recBar" hidden><span>🔴 Recording</span><span id="recTime">0:00</span><span style="flex:1"></span><button id="recCancel" type="button">🗑️</button></div>
   <form id="send">
@@ -96,9 +109,11 @@ const auth = firebase.auth(), db = firebase.firestore();
 const $ = id => document.getElementById(id);
 const msgs = new Map(), pending = new Set();
 let me, ref, selected, replyTo = null, typeTimer, lastType = 0;
-let otherStatus = "", isTyping = false;
+let otherPresence = null, isTyping = false;
 
-$("name").textContent = localStorage.getItem("chatName") || "Meri Jaan ❤️";
+let savedName = (localStorage.getItem("chatName") || "").trim();
+if (!savedName || /^[.\s]+$/.test(savedName)) { savedName = "Meri Jaan ❤️"; localStorage.setItem("chatName", savedName); }
+$("name").textContent = savedName;
 if (localStorage.getItem("chatDp")) $("dp").innerHTML = '<img src="' + localStorage.getItem("chatDp") + '">';
 $("who").onclick = () => {
   const n = prompt("Naam likho", $("name").textContent);
@@ -125,14 +140,40 @@ $("login").onsubmit = e => {
     .catch(() => $("err").textContent = "Email ya password ghalat hai");
 };
 $("logout").onclick = () => setPresence(false).finally(() => auth.signOut().then(() => location.reload()));
+$("clearAll").onclick = async () => {
+  if (!confirm("Sari chat delete kar dun? Dono ke liye delete ho jayegi.")) return;
+  const snap = await ref.get().catch(() => null);
+  if (!snap) return fail();
+  const batch = db.batch();
+  snap.forEach(d => batch.delete(d.ref));
+  batch.commit().then(() => location.reload()).catch(fail);
+};
 
-function showStatus(){ $("status").textContent = isTyping ? "typing..." : otherStatus; }
+function showStatus(){
+  const el = $("status");
+  $("typingBubble").hidden = !isTyping;
+  if (isTyping) { el.textContent = "typing..."; el.className = "on"; return; }
+  el.className = "";
+  if (!otherPresence) { el.textContent = ""; return; }
+  const p = otherPresence;
+  if (p.online && Date.now() - p.last < 45000) { el.textContent = "online"; el.className = "on"; }
+  else if (p.last) {
+    const t = new Date(p.last), today = new Date().toDateString() === t.toDateString();
+    el.textContent = "last seen " + (today ? "today at " : t.toLocaleDateString([], {day:"numeric",month:"short"}) + " at ") +
+      t.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  } else el.textContent = "";
+}
 function setPresence(on){
   if(!me) return Promise.resolve();
   return db.collection("presence").doc(me).set({online:on,last:Date.now()}).catch(()=>{});
 }
-setInterval(()=>{ if(me && document.visibilityState==="visible") setPresence(true); },20000);
+setInterval(()=>{ if(me && document.visibilityState==="visible") setPresence(true); showStatus(); },15000);
 window.addEventListener("beforeunload",()=>setPresence(false));
+$("newMsg").onclick = () => { const l=$("list"); l.scrollTop=l.scrollHeight; $("newMsg").hidden=true; };
+$("list").addEventListener("scroll", () => {
+  const l=$("list");
+  if (l.scrollHeight - l.scrollTop - l.clientHeight < 100) $("newMsg").hidden = true;
+});
 
 auth.onAuthStateChanged(user => {
   $("login").hidden = !!user;
@@ -144,7 +185,7 @@ auth.onAuthStateChanged(user => {
   ref.orderBy("time").limitToLast(200).onSnapshot({ includeMetadataChanges: true }, snap => {
     snap.docChanges({ includeMetadataChanges: true }).forEach(c => {
       const id = c.doc.id, m = c.doc.data();
-      if (c.type === "removed") return;
+      if (c.type === "removed") { $("m" + id)?.remove(); msgs.delete(id); return; }
       if ((m.hiddenFor || []).includes(me)) { $("m" + id)?.remove(); msgs.delete(id); return; }
       c.doc.metadata.hasPendingWrites ? pending.add(id) : pending.delete(id);
       msgs.set(id, m); draw(id); mark(id);
@@ -154,19 +195,11 @@ auth.onAuthStateChanged(user => {
     isTyping = false;
     snap.forEach(d => { if (d.id !== me && d.data().on && Date.now() - d.data().time < 4000) isTyping = true; });
     showStatus();
+    if (isTyping) { const l=$("list"); if (l.scrollHeight-l.scrollTop-l.clientHeight<160) l.scrollTop=l.scrollHeight; }
   }, () => {});
   db.collection("presence").onSnapshot(snap => {
-    otherStatus = "";
-    snap.forEach(d => {
-      if (d.id === me) return;
-      const p = d.data();
-      if (p.online && Date.now() - p.last < 45000) otherStatus = "online";
-      else if (p.last) {
-        const t = new Date(p.last), today = new Date().toDateString() === t.toDateString();
-        otherStatus = "last seen " + (today ? "today at " : t.toLocaleDateString([], {day:"numeric",month:"short"}) + " at ") +
-          t.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-      }
-    });
+    otherPresence = null;
+    snap.forEach(d => { if (d.id !== me) otherPresence = d.data(); });
     showStatus();
   }, () => {});
 });
@@ -233,6 +266,10 @@ function draw(id) {
     el.append(r);
   }
   if (atBottom || (isNew && mine)) list.scrollTop = list.scrollHeight;
+  else if (isNew && !mine && Date.now() - m.time < 15000) {
+    $("newMsg").textContent = "⬇ " + $("name").textContent + ": " + label(m);
+    $("newMsg").hidden = false;
+  }
 }
 
 function toggleReact(id){
@@ -240,7 +277,6 @@ function toggleReact(id){
   if (!m || m.deleted) return;
   ref.doc(id).update({reaction: m.reaction ? "" : "❤️"}).catch(fail);
 }
-
 function mark(id) {
   const m = msgs.get(id);
   if (m.from === me || m.deleted || m.status === "read") return;
@@ -251,7 +287,6 @@ document.addEventListener("visibilitychange", () => {
   msgs.forEach((_, id) => mark(id));
   setPresence(document.visibilityState === "visible");
 });
-
 function setTyping(on) { if (me) db.collection("typing").doc(me).set({ on, time: Date.now() }).catch(() => {}); }
 $("text").addEventListener("input", () => {
   $("sendBtn").textContent = $("text").value.trim() ? "➤" : "🎤";
@@ -259,7 +294,6 @@ $("text").addEventListener("input", () => {
   clearTimeout(typeTimer);
   typeTimer = setTimeout(() => setTyping(false), 2500);
 });
-
 function notify(){
   const to = auth.currentUser.email === "umairsaeed9549@gmail.com" ? "b" : "a";
   fetch("https://ntfy.sh/umair-chat-k7q9x2mf4tz8-" + to, { method: "POST", body: "Naya message aaya hai ❤️" }).catch(() => {});
@@ -270,7 +304,6 @@ function sendData(data){
   ref.add(data).catch(fail);
   notify(); clearReply(); setTyping(false);
 }
-
 $("send").onsubmit = e => {
   e.preventDefault();
   if (recorder) { stopRec(true); return; }
@@ -279,8 +312,6 @@ $("send").onsubmit = e => {
   sendData({text});
   $("text").value = ""; $("sendBtn").textContent = "🎤";
 };
-
-// Photo
 $("photoBtn").onclick = () => $("photoFile").click();
 $("photoFile").onchange = e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -297,8 +328,6 @@ $("photoFile").onchange = e => {
   };
   img.src = URL.createObjectURL(f);
 };
-
-// Voice note
 let recorder = null, chunks = [], recStart, recInt, recSave = true;
 async function startRec(){
   try {
@@ -328,10 +357,8 @@ async function startRec(){
 }
 function stopRec(save){ recSave = save; if (recorder) recorder.stop(); }
 $("recCancel").onclick = () => stopRec(false);
-
 function clearReply() { replyTo = null; $("replyBar").hidden = true; }
 $("replyCancel").onclick = clearReply;
-
 const close = () => $("menu").hidden = true;
 $("cancel").onclick = close;
 $("menu").onclick = e => { if (e.target === $("menu")) close(); };
