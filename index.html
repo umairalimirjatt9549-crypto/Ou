@@ -423,6 +423,13 @@ $("replyBtn").onclick = () => {
 };
 $("delAll").onclick = () => { ref.doc(selected).update({ deleted:true, text:"", photo:"", audio:"", reaction:"" }).catch(fail); close(); };
 $("delMe").onclick = () => { ref.doc(selected).update({ hiddenFor: firebase.firestore.FieldValue.arrayUnion(me) }).catch(fail); close(); };
+ </script>
+  <button id="installBtn" style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:9999;background:#fe2c55;color:white;border:none;padding:14px 28px;border-radius:30px;font-size:17px;font-weight:bold;">⬇ App Download Karo</button>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';});
+document.getElementById('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').style.display='none';}};
 </script>
 </body>
 </html>
